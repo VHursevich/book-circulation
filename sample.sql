@@ -1,0 +1,5 @@
+CREATE TABLE report(first_month TEXT, as_of TEXT);
+INSERT INTO report VALUES('2024-01-01','2024-03-02');
+CREATE TABLE loans(due TEXT,returned TEXT);
+INSERT INTO loans VALUES ('2024-01-30','2024-02-02'),('2024-02-28',NULL),
+ ('2024-02-12','2024-02-11'),('2024-05-01',NULL);
