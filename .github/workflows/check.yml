@@ -9,3 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 check.py
+      - run: python3 -m unittest -v
+      - run: python3 -m lending winter.sqlite import < examples/winter.jsonl
+      - run: python3 -m lending winter.sqlite status
+      - run: python3 -m lending winter.sqlite overdue 2024-01-01 2024-03-02

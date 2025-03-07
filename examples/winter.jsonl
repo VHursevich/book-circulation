@@ -1,0 +1,9 @@
+{"day":"2024-01-10","action":"add","barcode":"N1","title":"Night atlas"}
+{"day":"2024-01-10","action":"add","barcode":"R4","title":"River paths"}
+{"day":"2024-01-16","action":"borrow","barcode":"N1","reader":"17"}
+{"day":"2024-01-22","action":"hold","title":"Night atlas","reader":"42"}
+{"day":"2024-01-30","action":"hold","title":"Night atlas","reader":"51"}
+{"day":"2024-02-02","action":"return","barcode":"N1"}
+{"day":"2024-02-02","action":"borrow","barcode":"N1","reader":"42"}
+{"day":"2024-02-14","action":"borrow","barcode":"R4","reader":"17"}
+{"day":"2024-02-16","action":"return","barcode":"N1"}
