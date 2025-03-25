@@ -19,7 +19,7 @@ def main():
     try:
         if args.action != "import" and not args.database.is_file():
             raise ValueError("import the first event before reading")
-        with transaction(args.database) as db:
+        with transaction(args.database, readonly=args.action != "import") as db:
             if args.action == "import":
                 n = 0
                 for i, line in enumerate(sys.stdin, 1):

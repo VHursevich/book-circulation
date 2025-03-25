@@ -6,14 +6,45 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parent
 
 
+def fingerprint(db):
+    # Compare only application objects. SQLite may maintain its own statistics.
+    return [
+        tuple(row)
+        for row in db.execute(
+            "SELECT type,name,sql FROM sqlite_master WHERE name NOT GLOB 'sqlite_*' ORDER BY type,name"
+        )
+    ]
+
+
 @contextmanager
-def transaction(path):
-    db = sqlite3.connect(path)
+def transaction(path, *, readonly=False, initialize=True):
+    mode = "ro" if readonly else ("rwc" if initialize else "rw")
+    memory = str(path) == ":memory:"
+    url = ":memory:" if memory else Path(path).resolve().as_uri() + "?mode=" + mode
+    db = sqlite3.connect(url, uri=not memory)
     db.row_factory = sqlite3.Row
     try:
         db.execute("PRAGMA foreign_keys=ON")
-        db.executescript((BASE / "schema.sql").read_text())
-        db.execute("BEGIN IMMEDIATE")
+        db.execute("PRAGMA trusted_schema=OFF")
+        if readonly:
+            db.execute("PRAGMA query_only=ON")
+        db.execute("BEGIN" if readonly else "BEGIN IMMEDIATE")
+        schema = (BASE / "schema.sql").read_text()
+        existing = fingerprint(db)
+        if not existing and not readonly and initialize:
+            # The bundled schema has simple DDL, with no compound triggers.
+            # Execute each statement inside the same transaction as the import.
+            for statement in schema.split(";"):
+                if statement.strip():
+                    db.execute(statement)
+        else:
+            reference = sqlite3.connect(":memory:")
+            try:
+                reference.executescript(schema)
+                if existing != fingerprint(reference):
+                    raise ValueError("not a supported lending ledger")
+            finally:
+                reference.close()
         yield db
         db.commit()
     finally:
